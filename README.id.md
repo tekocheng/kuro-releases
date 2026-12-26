@@ -1,5 +1,7 @@
 <div align="center">
 
+![Kuro Banner](docs/assets/banner.jpg)
+
 # Kuro Releases
 
 **Pusat Distribusi Publik Resmi Kuro (Aplikasi Pendamping Kernel Android)**

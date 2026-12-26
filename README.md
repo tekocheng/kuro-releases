@@ -1,5 +1,7 @@
 <div align="center">
 
+![Kuro Banner](docs/assets/banner.jpg)
+
 # Kuro Releases
 
 **Official Public Distribution Hub for Kuro (Android Kernel Companion)**
