@@ -45,14 +45,14 @@ jobs:
             echo "::add-mask::${KERNELAB_LICENSE_API_URL}"
           fi
           if [[ -z "${SOURCE_REPO_TOKEN:-}" || "${SOURCE_REPO_TOKEN}" == "REPLACE_ME" ]]; then
-            echo "::error::Set SOURCE_REPO_TOKEN secret (read-only PAT for tekocheng/kernelab) before running."
+            echo "::error::Set SOURCE_REPO_TOKEN secret (read-only PAT for tekocheng/kuro) before running."
             exit 1
           fi
 
       - name: Checkout private source
         uses: actions/checkout@v7
         with:
-          repository: tekocheng/kernelab
+          repository: tekocheng/kuro
           ref: ${{ env.SOURCE_REF }}
           token: ${{ secrets.SOURCE_REPO_TOKEN }}
           path: src
