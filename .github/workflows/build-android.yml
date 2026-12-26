@@ -1,4 +1,4 @@
-name: Build KerneLab Android
+name: Build Kuro Android
 
 on:
   workflow_dispatch:
@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build & Verify KerneLab APK
+    name: Build & Verify Kuro APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -218,7 +218,7 @@ jobs:
           mkdir -p dist
           apk_src="$(find app/build/outputs/apk/release -maxdepth 2 -name '*.apk' | head -n1)"
           [[ -s "${apk_src}" ]] || { echo "::error::No release APK produced"; exit 1; }
-          apk_name="KerneLab-v${APP_SAFE_VERSION}.apk"
+          apk_name="Kuro-v${APP_SAFE_VERSION}.apk"
           cp -f "${apk_src}" "dist/${apk_name}"
           apksigner_bin="$(ls -1 "${ANDROID_HOME}/build-tools/"*/apksigner 2>/dev/null | sort -V | tail -n1 || true)"
           [[ -x "${apksigner_bin}" ]] || { echo "::error::apksigner not found"; exit 1; }
@@ -259,7 +259,7 @@ jobs:
           fi
           {
             echo "<!-- version-code:${APP_VERSION_CODE} -->"
-            echo "## KerneLab Android v${APP_SAFE_VERSION}"
+            echo "## Kuro Android v${APP_SAFE_VERSION}"
             echo ""
             echo "### ${range_label}"
             git log ${log_range} --no-merges --pretty=format:'---COMMIT---%n%s%n%b' | awk '
@@ -284,7 +284,7 @@ jobs:
             gh release upload "${tag}" dist/* --repo "${GITHUB_REPOSITORY}" --clobber
             gh release edit "${tag}" --repo "${GITHUB_REPOSITORY}" --notes-file "${RUNNER_TEMP}/release-notes.md"
           else
-            gh release create "${tag}" dist/* --repo "${GITHUB_REPOSITORY}" --title "KerneLab v${APP_SAFE_VERSION}" --notes-file "${RUNNER_TEMP}/release-notes.md" "${release_flags[@]}"
+            gh release create "${tag}" dist/* --repo "${GITHUB_REPOSITORY}" --title "Kuro v${APP_SAFE_VERSION}" --notes-file "${RUNNER_TEMP}/release-notes.md" "${release_flags[@]}"
           fi
 
       - name: Notify Admin on Telegram (Private DM)
@@ -303,7 +303,7 @@ jobs:
             echo "Telegram secrets not configured; skipping DM."
             exit 0
           fi
-          apk_file="dist/KerneLab-v${APP_SAFE_VERSION}.apk"
+          apk_file="dist/Kuro-v${APP_SAFE_VERSION}.apk"
           [[ -s "${apk_file}" ]] || exit 0
           channel="ci"
           tag=""
@@ -320,7 +320,7 @@ jobs:
             "--repo=${GITHUB_REPOSITORY}" \
             "--run-url=${RUN_URL}" \
             "--commit-sha=${SRC_SHA}" \
-            "--commit-subject=KerneLab build ${APP_SAFE_VERSION}"
+            "--commit-subject=Kuro build ${APP_SAFE_VERSION}"
 
       - name: Cleanup private source workspace
         if: always()
