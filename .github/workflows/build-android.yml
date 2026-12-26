@@ -16,13 +16,13 @@ on:
         type: boolean
         default: false
   repository_dispatch:
-    types: [build-kernelab]
+    types: [build-kuro, build-kernelab]
 
 permissions:
   contents: write
 
 concurrency:
-  group: build-kernelab-${{ inputs.source_ref || github.event.client_payload.source_ref || 'main' }}
+  group: build-kuro-${{ inputs.source_ref || github.event.client_payload.source_ref || 'main' }}
   cancel-in-progress: ${{ inputs.create_release != true && github.event.client_payload.create_release != true }}
 
 jobs:
