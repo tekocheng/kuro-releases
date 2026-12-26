@@ -234,6 +234,7 @@ jobs:
         working-directory: src
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VNAME: ${{ steps.ver.outputs.version_name }}
           APP_SAFE_VERSION: ${{ steps.ver.outputs.safe_version }}
           APP_VERSION_CODE: ${{ steps.ver.outputs.version_code }}
           SIGN_MODE: ${{ steps.sign.outputs.mode }}
@@ -243,10 +244,34 @@ jobs:
             echo "::error::Refusing to publish release without release keystore."
             exit 1
           fi
+          if [[ "${APP_SAFE_VERSION}" == *-ci.* || "${VNAME}" == *+* ]]; then
+            echo "::error::Refusing to publish CI snapshot version '${VNAME}' as a GitHub Release."
+            exit 1
+          fi
           tag="v${APP_SAFE_VERSION}"
+          prev_tag="$(git describe --tags --abbrev=0 "${tag}^" 2>/dev/null || git tag --sort=-creatordate | grep -vx "${tag}" | head -n1 || true)"
+          if [[ -n "${prev_tag}" ]]; then
+            log_range="${prev_tag}..HEAD"
+            range_label="Changes since \`${prev_tag}\`"
+          else
+            log_range="-n 10"
+            range_label="Recent Changes"
+          fi
           {
             echo "<!-- version-code:${APP_VERSION_CODE} -->"
             echo "## KerneLab Android v${APP_SAFE_VERSION}"
+            echo ""
+            echo "### ${range_label}"
+            git log ${log_range} --no-merges --pretty=format:'---COMMIT---%n%s%n%b' | awk '
+              /^---COMMIT---$/ { next_title=1; next }
+              next_title==1 {
+                if (length($0) > 0) print "- **" $0 "**"
+                next_title=0
+                next
+              }
+              /^(Assisted-by|Signed-off-by):/ { next }
+              /^- / { print "  " $0 }
+            '
             echo ""
             echo "### SHA-256"
             echo '```text'
