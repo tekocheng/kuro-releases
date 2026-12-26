@@ -104,7 +104,7 @@ jobs:
           if [[ "${IS_RELEASE_BUILD}" == "true" ]]; then
             tasks="${tasks} lintDebug"
           fi
-          gradle --no-daemon --quiet "-PkernelabLicenseApiUrl=${KERNELAB_LICENSE_API_URL}" ${tasks}
+          gradle --no-daemon --console=plain "-PkernelabLicenseApiUrl=${KERNELAB_LICENSE_API_URL}" ${tasks}
 
       - name: Install cargo-ndk
         run: |
