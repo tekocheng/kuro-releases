@@ -16,7 +16,7 @@ on:
         type: boolean
         default: false
   repository_dispatch:
-    types: [build-kuro, build-kernelab]
+    types: [build-kuro]
 
 permissions:
   contents: write
@@ -38,11 +38,11 @@ jobs:
       - name: Validate required secrets
         env:
           SOURCE_REPO_TOKEN: ${{ secrets.SOURCE_REPO_TOKEN }}
-          KERNELAB_LICENSE_API_URL: ${{ secrets.KERNELAB_LICENSE_API_URL }}
+          KURO_LICENSE_API_URL: ${{ secrets.KURO_LICENSE_API_URL }}
         run: |
           set -euo pipefail
-          if [[ -n "${KERNELAB_LICENSE_API_URL:-}" ]]; then
-            echo "::add-mask::${KERNELAB_LICENSE_API_URL}"
+          if [[ -n "${KURO_LICENSE_API_URL:-}" ]]; then
+            echo "::add-mask::${KURO_LICENSE_API_URL}"
           fi
           if [[ -z "${SOURCE_REPO_TOKEN:-}" || "${SOURCE_REPO_TOKEN}" == "REPLACE_ME" ]]; then
             echo "::error::Set SOURCE_REPO_TOKEN secret (read-only PAT for tekocheng/kuro) before running."
@@ -97,14 +97,14 @@ jobs:
       - name: Run JVM unit tests
         working-directory: src
         env:
-          KERNELAB_LICENSE_API_URL: ${{ secrets.KERNELAB_LICENSE_API_URL }}
+          KURO_LICENSE_API_URL: ${{ secrets.KURO_LICENSE_API_URL }}
         run: |
           set -euo pipefail
           tasks="testDebugUnitTest"
           if [[ "${IS_RELEASE_BUILD}" == "true" ]]; then
             tasks="${tasks} lintDebug"
           fi
-          gradle --no-daemon --console=plain "-PkernelabLicenseApiUrl=${KERNELAB_LICENSE_API_URL}" ${tasks}
+          gradle --no-daemon --console=plain "-PkuroLicenseApiUrl=${KURO_LICENSE_API_URL}" ${tasks}
 
       - name: Install cargo-ndk
         run: |
@@ -206,15 +206,15 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          KERNELAB_LICENSE_API_URL: ${{ secrets.KERNELAB_LICENSE_API_URL }}
+          KURO_LICENSE_API_URL: ${{ secrets.KURO_LICENSE_API_URL }}
         run: |
           set -euo pipefail
-          license_api_url="$(printf '%s' "${KERNELAB_LICENSE_API_URL:-}" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+          license_api_url="$(printf '%s' "${KURO_LICENSE_API_URL:-}" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
           if [[ "${IS_RELEASE_BUILD}" == "true" && ! "${license_api_url}" =~ ^https:// ]]; then
-            echo "::error::Release builds require a valid https:// KERNELAB_LICENSE_API_URL secret."
+            echo "::error::Release builds require a valid https:// KURO_LICENSE_API_URL secret."
             exit 1
           fi
-          gradle --no-daemon --quiet "-PkernelabLicenseApiUrl=${license_api_url}" assembleRelease
+          gradle --no-daemon --quiet "-PkuroLicenseApiUrl=${license_api_url}" assembleRelease
           mkdir -p dist
           apk_src="$(find app/build/outputs/apk/release -maxdepth 2 -name '*.apk' | head -n1)"
           [[ -s "${apk_src}" ]] || { echo "::error::No release APK produced"; exit 1; }
