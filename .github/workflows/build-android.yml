@@ -229,6 +229,17 @@ jobs:
           fi
           (cd dist && sha256sum "${apk_name}" > SHA256SUMS.txt)
 
+      - name: Upload CI APK Artifact
+        if: ${{ env.IS_RELEASE_BUILD != 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kuro-ci-v${{ steps.ver.outputs.safe_version }}
+          path: |
+            src/dist/Kuro-v${{ steps.ver.outputs.safe_version }}.apk
+            src/dist/SHA256SUMS.txt
+          retention-days: 7
+          if-no-files-found: error
+
       - name: Publish GitHub Release
         if: ${{ env.IS_RELEASE_BUILD == 'true' }}
         working-directory: src
