@@ -10,8 +10,6 @@
 [![Android](https://img.shields.io/badge/Android-8.0%20--%2016%2B%20(16KB%20ELF)-86efac?style=flat-square&labelColor=17181e)](#download--verify)
 [![Kernel](https://img.shields.io/badge/Kernel-5.10%20--%206.6%20GKI-a8c7fa?style=flat-square&labelColor=17181e)](#modes)
 
-**English** | [Bahasa Indonesia](README.id.md)
-
 </div>
 
 Signed APK releases and `SHA256SUMS.txt` manifests for **Kuro** (`id.tekocheng.kuro`), built with Kotlin/Jetpack Compose (Material 3) and Rust (16 KB ELF aligned). Source is maintained in a private repo.
