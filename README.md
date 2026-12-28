@@ -4,45 +4,46 @@
 
 # Kuro Releases
 
-**Official Public Distribution Hub for Kuro**
+Signed APK builds and checksums for Kuro.
 
 [![Latest Release](https://img.shields.io/github/v/release/tekocheng/kuro-releases?style=flat-square&color=d8b4a0&labelColor=17181e)](https://github.com/tekocheng/kuro-releases/releases/latest)
-[![Android](https://img.shields.io/badge/Android-8.0%20--%2016%2B%20(16KB%20ELF)-86efac?style=flat-square&labelColor=17181e)](#download--verify)
-[![Kernel](https://img.shields.io/badge/Kernel-5.10%20--%206.6%20GKI-a8c7fa?style=flat-square&labelColor=17181e)](#modes)
+[![Android](https://img.shields.io/badge/Android-8.0%20--%2016%2B%20(16KB%20ELF)-86efac?style=flat-square&labelColor=17181e)](#download-and-verify)
+[![Kernel](https://img.shields.io/badge/Kernel-5.10%20--%206.6%20GKI-a8c7fa?style=flat-square&labelColor=17181e)](#what-works-in-each-mode)
 
 </div>
 
-Signed APK releases and `SHA256SUMS.txt` manifests for **Kuro** (`id.tekocheng.kuro`), built with Kotlin/Jetpack Compose (Material 3) and Rust (16 KB ELF aligned). Source is maintained in a private repo.
+This repository publishes signed APKs and `SHA256SUMS.txt` manifests for Kuro (`id.tekocheng.kuro`), built with Kotlin, Material 3 Compose, and Rust (16 KB ELF aligned). The source code is private.
 
-## Download & Verify
+## Download and verify
 
-1. Open [**Latest Release**](https://github.com/tekocheng/kuro-releases/releases/latest) and download `Kuro-vX.Y.Z.apk` and `SHA256SUMS.txt`.
-2. Verify checksum: `sha256sum -c SHA256SUMS.txt` (expect `OK`).
-3. Install on **Android 8.0+**. Uninstall old debug/unsigned builds once; official releases share one signing key.
-4. Update in-app via **Settings -> Check Update** (verifies SHA-256 automatically).
+1. Open [Latest Release](https://github.com/tekocheng/kuro-releases/releases/latest) and download `Kuro-vX.Y.Z.apk` along with `SHA256SUMS.txt`.
+2. Run `sha256sum -c SHA256SUMS.txt` and check that it prints `OK`.
+3. Install on Android 8.0 or newer. Official releases share one signing key, so uninstall any older debug or unsigned build once before installing.
+4. For future updates, use Settings -> Check Update in the app, which checks SHA-256 before installing.
 
-## Modes
+## What works in each mode
 
-| Mode | Requirements | Highlights |
+| Mode | Requirements | Available features |
 | :--- | :--- | :--- |
-| **Root** | KernelSU, KSU-Next, SukiSU, APatch, or Magisk | Flasher/backup A/B, CPU/GPU/ZRAM/VM/I/O/TCP tuner, Smart Charge & Bypass (Pro), wakelocks, `fas-rs`/`AsoulOpt`, HyperOS Suite (Pro), SurfaceFlinger (Pro), Smart Engine (Pro). |
-| **Shizuku** | Shizuku v13+ (Wireless ADB) | App Freezer, Standby Buckets, AppOps, Hz lock, ART Dexopt, cache wipe, `logcat`, Running Services, FPS Recorder (Pro), MSA ad block. |
-| **Basic** | Standard Android | Releases browser/compare, Boot/VBMeta inspector, telemetry, Floating HUD, Battery Monitor & Target %/Full alerts, Rust benchmarks. |
+| Root | KernelSU, KSU-Next, SukiSU, APatch, or Magisk | A/B flasher and backup, CPU/GPU/ZRAM/VM/I/O/TCP tuner, Smart Charge and Bypass (Pro), wakelocks, `fas-rs`/`AsoulOpt`, HyperOS Suite (Pro), SurfaceFlinger (Pro), and Kuro Smart Engine (Pro). |
+| Shizuku | Shizuku v13+ (Wireless ADB) | App Freezer, Standby Buckets, AppOps, Hz lock, ART Dexopt, cache wipe, `logcat`, Running Services, FPS Recorder (Pro), and MSA ad blocking. |
+| Basic | Standard Android | Release browser and compare view, Boot/VBMeta inspector, telemetry, Floating HUD, Battery Monitor with Target % and Full alerts, and Rust benchmarks. |
 
-## Free vs Kuro Pro
+## Free and Pro
 
-**Free:** Home/Monitor, Releases, A/B Flasher/Backup, basic tuner (15s Bootloop Guard), Hz/KCAL, Apps Control, Dexopt, logs, HUD, alerts, `fas-rs`/`AsoulOpt`, MSA ad block, Circle to Search.
+Home/Monitor, Releases, A/B Flasher and Backup, basic tuning with the 15s Bootloop Guard, Hz and KCAL, Apps Control, Dexopt, logs, the Floating HUD, alerts, `fas-rs`/`AsoulOpt` integration, MSA ad blocking, and Circle to Search stay free.
 
-**Pro (offline Rust Ed25519):** Smart Charge Limit & Bypass, FPS/Jank & Charging Curve recorders/compare, extended Per-App automation, Qualcomm bus/OPP/FEAS, SurfaceFlinger `1015`/`1022`/`1035`, ZRAM writeback/swapfile/compaction, thread affinity + HyperOS Power Suite, Auto Adaptive mode, and Kuro Smart Engine.
+Kuro Pro adds Smart Charge Limit and Bypass, FPS/jank and charging curve recorders with comparison, extended per-app automation, Qualcomm bus/OPP/FEAS controls, SurfaceFlinger `1015`/`1022`/`1035` modes, ZRAM writeback/swapfile/compaction, thread affinity, the HyperOS Power Suite, Auto Adaptive mode, and Kuro Smart Engine.
 
-To activate: copy Device ID in **Settings -> Kuro Pro**, contact Admin (`617373686f6c65`) for a `KURO-XXXX-XXXX-XXXX-XXXX` key or `KURO1...` offline token, paste, and tap **Activate**.
+Licensing runs offline via Rust Ed25519 verification. Copy your Device ID in Settings -> Kuro Pro, contact Admin (`617373686f6c65`) for a `KURO-XXXX-XXXX-XXXX-XXXX` key or `KURO1...` offline token, paste it in, and tap Activate.
 
-## Safety & Disclaimer
+## Safety and disclaimer
 
-- 15s Bootloop Guard, flash magic-header & read-back SHA-256 checks, and **Settings -> Reset All Tweaks (Pre-Uninstall)**.
-- Provided **AS-IS**. Root tuning and partition flashing carry bootloop/hardware/data risks; always back up `boot` / `init_boot` first.
+Boot apply runs behind a 15s Bootloop Guard, flashing validates magic headers and read-back SHA-256 digests, and Settings -> Reset All Tweaks (Pre-Uninstall) clears applied changes. Kuro ships as-is. Root tuning and partition flashing can cause bootloops, overheating, battery wear, or data loss, so back up `boot` or `init_boot` first.
 
-## Links & Credits
+## Links and credits
 
-- Web Hub: [tekocheng.github.io/kernel-builder](https://tekocheng.github.io/kernel-builder/) | Kernel (`marble`): [`tekocheng/kernel-builder`](https://github.com/tekocheng/kernel-builder)
-- Credits: Jetpack Compose, AndroidX, Shizuku API (Apache-2.0); Rust `serde`, `serde_json`, `sha2`, `zip`, `jni` (MIT/Apache-2.0); `ed25519-dalek` (BSD-3-Clause).
+- Web hub: [tekocheng.github.io/kernel-builder](https://tekocheng.github.io/kernel-builder/)
+- Kernel builds for `marble`: [`tekocheng/kernel-builder`](https://github.com/tekocheng/kernel-builder)
+
+Credits: Jetpack Compose, AndroidX, and Shizuku API (Apache-2.0); Rust `serde`, `serde_json`, `sha2`, `zip`, and `jni` (MIT/Apache-2.0); `ed25519-dalek` (BSD-3-Clause).
