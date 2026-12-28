@@ -123,15 +123,22 @@ jobs:
           fi
           [[ -d "${ANDROID_NDK_HOME}" ]] || { echo "::error::Android NDK not found"; exit 1; }
           export RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384"
+          NDK_BIN="${ANDROID_NDK_HOME}/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          [[ -d "${NDK_BIN}" ]] || NDK_BIN="$(ls -d "${ANDROID_NDK_HOME}"/toolchains/llvm/prebuilt/*/bin 2>/dev/null | head -n1 || true)"
+          [[ -d "${NDK_BIN}" ]] || { echo "::error::Android NDK clang toolchain not found"; exit 1; }
           if [[ "${IS_RELEASE_BUILD}" == "true" ]]; then
-            cargo ndk -P 26 -t arm64-v8a -t armeabi-v7a -o ../app/src/main/jniLibs build --release --quiet --lib --bin kuro_cli
-            cp -f target/aarch64-linux-android/release/kuro_cli ../app/src/main/jniLibs/arm64-v8a/libkuro_cli.so
-            cp -f target/armv7-linux-androideabi/release/kuro_cli ../app/src/main/jniLibs/armeabi-v7a/libkuro_cli.so
+            cargo ndk -P 26 -t arm64-v8a -t armeabi-v7a -o ../app/src/main/jniLibs build --release --quiet --lib
+            "${NDK_BIN}/llvm-nm" -D --defined-only ../app/src/main/jniLibs/arm64-v8a/libkuro_core.so | grep -q ' kuro_cli_main$'
+            "${NDK_BIN}/llvm-nm" -D --defined-only ../app/src/main/jniLibs/armeabi-v7a/libkuro_core.so | grep -q ' kuro_cli_main$'
+            "${NDK_BIN}/aarch64-linux-android26-clang" -O2 -Wall -Wextra -Werror -fPIE -pie -Wl,-z,max-page-size=16384 -Wl,--gc-sections -s src/cli_launcher.c -ldl -o ../app/src/main/jniLibs/arm64-v8a/libkuro_cli.so
+            "${NDK_BIN}/armv7a-linux-androideabi26-clang" -O2 -Wall -Wextra -Werror -fPIE -pie -Wl,-z,max-page-size=16384 -Wl,--gc-sections -s src/cli_launcher.c -ldl -o ../app/src/main/jniLibs/armeabi-v7a/libkuro_cli.so
           else
-            cargo ndk -P 26 -t arm64-v8a -o ../app/src/main/jniLibs build --release --quiet --lib --bin kuro_cli
-            cp -f target/aarch64-linux-android/release/kuro_cli ../app/src/main/jniLibs/arm64-v8a/libkuro_cli.so
+            cargo ndk -P 26 -t arm64-v8a -o ../app/src/main/jniLibs build --release --quiet --lib
+            "${NDK_BIN}/llvm-nm" -D --defined-only ../app/src/main/jniLibs/arm64-v8a/libkuro_core.so | grep -q ' kuro_cli_main$'
+            "${NDK_BIN}/aarch64-linux-android26-clang" -O2 -Wall -Wextra -Werror -fPIE -pie -Wl,-z,max-page-size=16384 -Wl,--gc-sections -s src/cli_launcher.c -ldl -o ../app/src/main/jniLibs/arm64-v8a/libkuro_cli.so
           fi
           chmod 0755 ../app/src/main/jniLibs/*/libkuro_cli.so
+          ls -lh ../app/src/main/jniLibs/*/
 
       - name: Decode release keystore
         id: sign
