@@ -189,7 +189,12 @@ jobs:
             if [[ -n "${latest_stable_tag}" ]]; then
               ci_seq="$(git rev-list --count "${latest_stable_tag}..HEAD" 2>/dev/null || echo 1)"
             else
-              ci_seq="$(git rev-list --count HEAD 2>/dev/null || echo 1)"
+              ver_commit="$(git log -n1 -F -S "version = \"${base_ver}\"" --format=%H -- rust-core/Cargo.toml 2>/dev/null || true)"
+              if [[ -n "${ver_commit}" ]]; then
+                ci_seq="$(git rev-list --count "${ver_commit}..HEAD" 2>/dev/null || echo 1)"
+              else
+                ci_seq="$(git rev-list --count HEAD 2>/dev/null || echo 1)"
+              fi
             fi
             if ! [[ "${ci_seq}" =~ ^[0-9]+$ ]] || (( ci_seq < 1 )); then ci_seq=1; fi
             safe_ver="${base_ver}-ci.${ci_seq}"
