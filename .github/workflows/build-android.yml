@@ -345,9 +345,27 @@ jobs:
           [[ -s "${apk_file}" ]] || exit 0
           channel="ci"
           tag=""
+          notes_file=""
           if [[ "${IS_RELEASE_BUILD}" == "true" ]]; then
             channel="release"
             tag="v${APP_SAFE_VERSION}"
+            if [[ -s "${RUNNER_TEMP}/release-notes.md" ]]; then
+              notes_file="${RUNNER_TEMP}/release-notes.md"
+            fi
+          else
+            git log -1 --format=%b HEAD 2>/dev/null \
+              | grep -vE '^(Assisted-by|Signed-off-by):' \
+              | grep -E '^[[:space:]]*[-*][[:space:]]+' > "${RUNNER_TEMP}/ci-notes.md" || true
+            if [[ ! -s "${RUNNER_TEMP}/ci-notes.md" ]]; then
+              git log -n 3 --no-merges --format='- %s' HEAD 2>/dev/null > "${RUNNER_TEMP}/ci-notes.md" || true
+            fi
+            if [[ -s "${RUNNER_TEMP}/ci-notes.md" ]]; then
+              notes_file="${RUNNER_TEMP}/ci-notes.md"
+            fi
+          fi
+          commit_subject="$(git log -1 --format=%s HEAD 2>/dev/null || true)"
+          if [[ -z "${commit_subject}" ]]; then
+            commit_subject="Kuro build ${APP_SAFE_VERSION}"
           fi
           python3 scripts/notify_telegram_admin.py \
             "--apk=${apk_file}" \
@@ -358,7 +376,8 @@ jobs:
             "--repo=${GITHUB_REPOSITORY}" \
             "--run-url=${RUN_URL}" \
             "--commit-sha=${SRC_SHA}" \
-            "--commit-subject=Kuro build ${APP_SAFE_VERSION}"
+            "--commit-subject=${commit_subject}" \
+            "--notes-file=${notes_file}"
 
       - name: Cleanup private source workspace
         if: always()
