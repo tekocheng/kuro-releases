@@ -357,7 +357,13 @@ jobs:
               | grep -vE '^(Assisted-by|Signed-off-by):' \
               | grep -E '^[[:space:]]*[-*][[:space:]]+' > "${RUNNER_TEMP}/ci-notes.md" || true
             if [[ ! -s "${RUNNER_TEMP}/ci-notes.md" ]]; then
-              git log -n 3 --no-merges --format='- %s' HEAD 2>/dev/null > "${RUNNER_TEMP}/ci-notes.md" || true
+              git log -1 --format=%b HEAD 2>/dev/null \
+                | grep -vE '^(Assisted-by|Signed-off-by):' \
+                | awk 'NF { sub(/^[ \t]+/, ""); p = p ? p " " $0 : $0; next } p { print "- " p; p = ""; } END { if (p) print "- " p }' \
+                > "${RUNNER_TEMP}/ci-notes.md" || true
+            fi
+            if [[ ! -s "${RUNNER_TEMP}/ci-notes.md" ]]; then
+              git log -1 --format='- %s' HEAD 2>/dev/null > "${RUNNER_TEMP}/ci-notes.md" || true
             fi
             if [[ -s "${RUNNER_TEMP}/ci-notes.md" ]]; then
               notes_file="${RUNNER_TEMP}/ci-notes.md"
